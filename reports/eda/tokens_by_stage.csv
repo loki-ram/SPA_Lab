@@ -1,0 +1,6 @@
+stage,count,mean,sum
+agent,72,120.0,8640.0
+llm_invocation,186,222.98924731182797,41476.0
+retrieval,72,120.0,8640.0
+web_search,0,,0.0
+workflow,73,120.0,8760.0

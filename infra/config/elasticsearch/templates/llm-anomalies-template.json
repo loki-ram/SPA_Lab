@@ -1,0 +1,29 @@
+{
+  "index_patterns": ["llm-anomalies-*"],
+  "template": {
+    "mappings": {
+      "properties": {
+        "@timestamp": { "type": "date", "format": "epoch_millis" },
+        "anomaly_id": { "type": "keyword" },
+        "anomaly_type": { "type": "keyword" },
+        "detection_method": { "type": "keyword" },
+        "severity": { "type": "keyword" },
+        "run_id": { "type": "keyword" },
+        "workflow_type": { "type": "keyword" },
+        "task_type": { "type": "keyword" },
+        "agent": { "type": "keyword" },
+        "stage": { "type": "keyword" },
+        "model": { "type": "keyword" },
+        "metric": { "type": "keyword" },
+        "trace_id": { "type": "keyword" },
+        "observed_value": { "type": "float" },
+        "expected_baseline": { "type": "float" },
+        "score": { "type": "float" },
+        "window_start": { "type": "long" },
+        "window_end": { "type": "long" },
+        "timestamp": { "type": "long" },
+        "detected_at": { "type": "long" }
+      }
+    }
+  }
+}

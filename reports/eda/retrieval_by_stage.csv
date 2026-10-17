@@ -1,0 +1,6 @@
+stage,count,mean,median,min,max
+agent,72,3.0,3.0,3.0,3.0
+llm_invocation,106,3.0,3.0,3.0,3.0
+retrieval,94,2.765957446808511,3.0,2.0,3.0
+web_search,10,2.0,2.0,2.0,2.0
+workflow,73,3.0,3.0,3.0,3.0

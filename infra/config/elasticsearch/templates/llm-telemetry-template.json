@@ -1,0 +1,35 @@
+{
+  "index_patterns": ["llm-telemetry-*"],
+  "template": {
+    "mappings": {
+      "properties": {
+        "@timestamp": { "type": "date", "format": "epoch_millis" },
+        "event_id": { "type": "keyword" },
+        "trace_id": { "type": "keyword" },
+        "span_id": { "type": "keyword" },
+        "parent_span_id": { "type": "keyword" },
+        "run_id": { "type": "keyword" },
+        "run_mode": { "type": "keyword" },
+        "workflow_type": { "type": "keyword" },
+        "task_type": { "type": "keyword" },
+        "agent": { "type": "keyword" },
+        "stage": { "type": "keyword" },
+        "event_type": { "type": "keyword" },
+        "status": { "type": "keyword" },
+        "error_type": { "type": "keyword" },
+        "model": { "type": "keyword" },
+        "retrieval_source": { "type": "keyword" },
+        "timestamp": { "type": "long" },
+        "start_timestamp": { "type": "long" },
+        "latency_ms": { "type": "long" },
+        "input_tokens": { "type": "long" },
+        "output_tokens": { "type": "long" },
+        "total_tokens": { "type": "long" },
+        "retrieval_count": { "type": "long" },
+        "retry_count": { "type": "long" },
+        "error_message": { "type": "text" },
+        "fallback_used": { "type": "boolean" }
+      }
+    }
+  }
+}

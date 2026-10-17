@@ -1,0 +1,37 @@
+{
+  "row_counts": {
+    "telemetry": 628,
+    "metrics": 319,
+    "traces": 73
+  },
+  "missing_values": {
+    "telemetry": {
+      "error_message": 603,
+      "error_type": 603,
+      "retrieval_source": 596,
+      "parent_span_id": 386,
+      "retrieval_count": 273,
+      "total_tokens": 225,
+      "output_tokens": 225,
+      "input_tokens": 225,
+      "model": 200
+    },
+    "metrics": {},
+    "traces": {
+      "propagation_chain": 73,
+      "root_cause": 73,
+      "slowest_stage": 73
+    }
+  },
+  "telemetry": {
+    "latency_ms": {
+      "count": 628,
+      "mean": 562.0079617834394,
+      "median": 400.0,
+      "p95": 1580.4499999999998,
+      "p99": 4082.8100000000036,
+      "max": 6312.0
+    },
+    "failure_rate": 0.19904458598726116
+  }
+}

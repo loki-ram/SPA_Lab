@@ -1,0 +1,148 @@
+scenario:
+  name: "E1 - Detection Quality"
+  description: "Full evaluation scenario with warmup, 8 fault episodes, and soak phase"
+  
+  phases:
+    - phase: warmup
+      requests: 160
+      task_mix:
+        simple_qa: 40
+        technical_research: 40
+        current_events: 40
+        hybrid_research: 40
+    
+    - phase: checkpoint
+      action: "stop_and_calibrate"
+      message: "Run eval/calibrate.py --run-id <run_id>, then re-run this command"
+    
+    - phase: fault_episodes
+      episodes:
+        - name: "latency_subthreshold"
+          fault_type: latency
+          scope:
+            task_type: simple_qa
+            agent: ["researcher_1", "researcher_2"]
+            stage: llm_invocation
+          params:
+            add_ms: "from_calibration"
+          fault_requests: 30
+          normal_requests: 25
+          fault_task_mix:
+            simple_qa: 0.5
+            technical_research: 0.167
+            current_events: 0.167
+            hybrid_research: 0.167
+          
+        - name: "latency_large"
+          fault_type: latency
+          scope:
+            task_type: technical_research
+            agent: ["researcher_1", "researcher_2"]
+            stage: llm_invocation
+          params:
+            add_ms: "2x_global_threshold"
+          fault_requests: 30
+          normal_requests: 25
+          fault_task_mix:
+            technical_research: 0.5
+            simple_qa: 0.167
+            current_events: 0.167
+            hybrid_research: 0.167
+          
+        - name: "timeout"
+          fault_type: timeout
+          scope:
+            task_type: current_events
+            agent: ["researcher_1", "researcher_2"]
+            stage: web_search
+          params:
+            probability: 1.0
+          fault_requests: 30
+          normal_requests: 25
+          fault_task_mix:
+            current_events: 0.5
+            simple_qa: 0.167
+            technical_research: 0.167
+            hybrid_research: 0.167
+          
+        - name: "llm_error"
+          fault_type: llm_error
+          scope:
+            task_type: hybrid_research
+            agent: ["researcher_1", "researcher_2"]
+          params:
+            probability: 1.0
+          fault_requests: 30
+          normal_requests: 25
+          fault_task_mix:
+            hybrid_research: 0.5
+            simple_qa: 0.167
+            technical_research: 0.167
+            current_events: 0.167
+          
+        - name: "empty_retrieval"
+          fault_type: empty_retrieval
+          scope:
+            task_type: technical_research
+          params:
+            probability: 1.0
+          fault_requests: 30
+          normal_requests: 25
+          fault_task_mix:
+            technical_research: 0.5
+            simple_qa: 0.167
+            current_events: 0.167
+            hybrid_research: 0.167
+          
+        - name: "token_blowup"
+          fault_type: token_blowup
+          scope:
+            task_type: hybrid_research
+          params:
+            factor: 3
+          fault_requests: 30
+          normal_requests: 25
+          fault_task_mix:
+            hybrid_research: 0.5
+            simple_qa: 0.167
+            technical_research: 0.167
+            current_events: 0.167
+          
+        - name: "retry_storm"
+          fault_type: retry_storm
+          scope:
+            task_type: simple_qa
+            agent: ["researcher_1", "researcher_2"]
+            stage: llm_invocation
+          params:
+            retries: 2
+          fault_requests: 30
+          normal_requests: 25
+          fault_task_mix:
+            simple_qa: 0.5
+            technical_research: 0.167
+            current_events: 0.167
+            hybrid_research: 0.167
+          
+        - name: "agent_failure"
+          fault_type: agent_failure
+          scope:
+            task_type: current_events
+            agent: researcher_1
+          fault_requests: 30
+          normal_requests: 25
+          fault_task_mix:
+            current_events: 0.5
+            simple_qa: 0.167
+            technical_research: 0.167
+            hybrid_research: 0.167
+    
+    - phase: soak
+      requests: 80
+      task_mix:
+        simple_qa: 20
+        technical_research: 20
+        current_events: 20
+        hybrid_research: 20
+
+  total_requests: 680

@@ -1,0 +1,28 @@
+fault_types:
+  latency:
+    description: "Add extra latency before call returns"
+    params: [stage, agent, task_type, add_ms, probability]
+    default_probability: 1.0
+  timeout:
+    description: "Call sleeps until timeout and raises"
+    params: [stage, task_type, probability]
+    consumes_no_quota: true
+  llm_error:
+    description: "LLM invocation raises error (not retried)"
+    params: [agent, task_type, probability]
+    consumes_no_quota: true
+  empty_retrieval:
+    description: "RAG returns 0 chunks"
+    params: [task_type, probability]
+  token_blowup:
+    description: "Context padded to increase token usage"
+    params: [task_type, factor]
+    default_factor: 3
+  retry_storm:
+    description: "Stage fails N times then succeeds"
+    params: [stage, task_type, retries]
+    default_retries: 2
+  agent_failure:
+    description: "Agent raises immediately"
+    params: [agent, task_type]
+    consumes_no_quota: true

@@ -1,0 +1,69 @@
+# LLM Observability - gitignored files
+
+# Environment and secrets
+.env
+*.env
+!.env.example
+!infra/versions.env
+
+# Downloads
+downloads/
+
+# Runtime data (Kafka logs, ES data, Streams state, Grafana data)
+data/
+
+# Log files
+logs/
+
+# Resumable state
+.state/
+
+# Knowledge base PDFs (not redistributable)
+workload/kb/*.pdf
+
+# Tavily cache
+.cache/
+
+# Downloaded service binaries
+infra/services/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+.venv/
+venv/
+workload/.venv/
+
+# Java / Maven
+streams/target/
+*.class
+*.jar
+!streams/.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# OS
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# ChromaDB local storage
+workload/chroma_db/
+
+# Evaluation results (keep structure, gitignore large outputs)
+eval/results/*/plots/
+eval/results/*/report.md

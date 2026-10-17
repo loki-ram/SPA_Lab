@@ -1,0 +1,15 @@
+{
+  "index_patterns": ["llm-pipeline-*"],
+  "template": {
+    "mappings": {
+      "properties": {
+        "@timestamp": { "type": "date", "format": "epoch_millis" },
+        "group": { "type": "keyword" },
+        "topic": { "type": "keyword" },
+        "total_lag": { "type": "long" },
+        "produced_per_sec": { "type": "float" },
+        "processed_per_sec": { "type": "float" }
+      }
+    }
+  }
+}

@@ -1,0 +1,300 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: LLMOps Alerts
+    folder: LLMOps
+    interval: 1m
+    rules:
+      # Alert 1: High Error Rate
+      - uid: llmops-high-error-rate
+        title: High Error Rate
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: ES-metrics
+            model:
+              query: "stage:workflow"
+              metrics:
+                - type: sum
+                  field: error_count
+                  id: "1"
+                - type: sum
+                  field: count
+                  id: "2"
+              bucketAggs:
+                - type: terms
+                  field: task_type
+                  id: "3"
+                  settings:
+                    size: "10"
+                - type: date_histogram
+                  field: "@timestamp"
+                  id: "4"
+                  settings:
+                    interval: 10m
+              timeField: "@timestamp"
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: math
+              expression: "$A{1} / $A{2}"
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0.30]
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: >-
+            High error rate detected for task_type={{ index $labels "task_type" }}.
+            Error rate is above 30% threshold.
+
+      # Alert 2: Latency Anomaly
+      - uid: llmops-latency-anomaly
+        title: Latency Anomaly Detected
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: ES-anomalies
+            model:
+              query: "anomaly_type:latency_spike"
+              metrics:
+                - type: count
+                  id: "1"
+              bucketAggs:
+                - type: terms
+                  field: task_type
+                  id: "2"
+                  settings:
+                    size: "10"
+                - type: terms
+                  field: agent
+                  id: "3"
+                  settings:
+                    size: "10"
+                - type: terms
+                  field: stage
+                  id: "4"
+                  settings:
+                    size: "10"
+                - type: date_histogram
+                  field: "@timestamp"
+                  id: "5"
+                  settings:
+                    interval: 10m
+              timeField: "@timestamp"
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0]
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: >-
+            Latency spike detected for task_type={{ index $labels "task_type" }},
+            agent={{ index $labels "agent" }}, stage={{ index $labels "stage" }}.
+
+      # Alert 3: Abnormal Token Usage
+      - uid: llmops-token-anomaly
+        title: Abnormal Token Usage
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: ES-anomalies
+            model:
+              query: "anomaly_type:token_anomaly"
+              metrics:
+                - type: count
+                  id: "1"
+              bucketAggs:
+                - type: date_histogram
+                  field: "@timestamp"
+                  id: "2"
+                  settings:
+                    interval: 10m
+              timeField: "@timestamp"
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0]
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: >-
+            Abnormal token usage detected. Check llm_invocation token counts.
+
+      # Alert 4: Retrieval or Search Slowdown
+      - uid: llmops-retrieval-slowdown
+        title: Retrieval or Search Slowdown
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: ES-anomalies
+            model:
+              query: "anomaly_type:retrieval_slowdown"
+              metrics:
+                - type: count
+                  id: "1"
+              bucketAggs:
+                - type: terms
+                  field: stage
+                  id: "2"
+                  settings:
+                    size: "5"
+                - type: date_histogram
+                  field: "@timestamp"
+                  id: "3"
+                  settings:
+                    interval: 10m
+              timeField: "@timestamp"
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0]
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: >-
+            Retrieval or search slowdown detected for stage={{ index $labels "stage" }}.
+
+      # Alert 5: Repeated Agent Failures
+      - uid: llmops-agent-failures
+        title: Repeated Agent Failures
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: ES-anomalies
+            model:
+              query: "anomaly_type:agent_failure"
+              metrics:
+                - type: count
+                  id: "1"
+              bucketAggs:
+                - type: terms
+                  field: agent
+                  id: "2"
+                  settings:
+                    size: "10"
+                - type: date_histogram
+                  field: "@timestamp"
+                  id: "3"
+                  settings:
+                    interval: 10m
+              timeField: "@timestamp"
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [1]
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: >-
+            Repeated agent failures detected for agent={{ index $labels "agent" }}.
+            2 or more agent_failure anomalies in the last 10 minutes.
+
+      # Alert 6: Kafka Consumer Lag
+      - uid: llmops-consumer-lag
+        title: Kafka Consumer Lag High
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 120
+              to: 0
+            datasourceUid: ES-pipeline
+            model:
+              query: "*"
+              metrics:
+                - type: max
+                  field: total_lag
+                  id: "1"
+              bucketAggs:
+                - type: date_histogram
+                  field: "@timestamp"
+                  id: "2"
+                  settings:
+                    interval: 30s
+              timeField: "@timestamp"
+          - refId: B
+            relativeTimeRange:
+              from: 120
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [500]
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: >-
+            Kafka consumer lag exceeds 500 messages. Current max lag over last 2 minutes
+            is above threshold. Check Streams app throughput.

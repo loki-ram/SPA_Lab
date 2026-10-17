@@ -1,0 +1,11 @@
+queries:
+  - query: "What is Kafka's log compaction mechanism?"
+    task_type: simple_qa
+  - query: "How do consumer groups rebalance in Kafka?"
+    task_type: simple_qa
+  - query: "Explain exactly zero downtime deployment in Elasticsearch."
+    task_type: technical_research
+  - query: "What are the latest updates to Groq's LLaMA 3 support?"
+    task_type: current_events
+  - query: "Compare Kafka Kraft mode performance vs Zookeeper."
+    task_type: hybrid_research

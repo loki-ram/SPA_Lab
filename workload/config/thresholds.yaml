@@ -1,0 +1,11 @@
+# Global latency thresholds per stage (ms)
+# These are placeholder defaults. calibrate.py overwrites after warm-up.
+latency_thresholds:
+  llm_invocation: 3000
+  agent: 8000
+  workflow: 15000
+  retrieval: 300
+  web_search: 3000
+
+# Token threshold: mean tokens per LLM call
+token_threshold: 1500

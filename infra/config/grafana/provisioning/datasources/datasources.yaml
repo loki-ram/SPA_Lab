@@ -1,0 +1,51 @@
+apiVersion: 1
+
+datasources:
+  - name: ES-telemetry
+    type: elasticsearch
+    access: proxy
+    url: http://localhost:9200
+    uid: es-telemetry
+    jsonData:
+      index: llm-telemetry-*
+      timeField: "@timestamp"
+  - name: ES-metrics
+    type: elasticsearch
+    access: proxy
+    url: http://localhost:9200
+    uid: es-metrics
+    jsonData:
+      index: llm-metrics-*
+      timeField: "@timestamp"
+  - name: ES-anomalies
+    type: elasticsearch
+    access: proxy
+    url: http://localhost:9200
+    uid: es-anomalies
+    jsonData:
+      index: llm-anomalies-*
+      timeField: "@timestamp"
+  - name: ES-traces
+    type: elasticsearch
+    access: proxy
+    url: http://localhost:9200
+    uid: es-traces
+    jsonData:
+      index: llm-traces-*
+      timeField: "@timestamp"
+  - name: ES-pipeline
+    type: elasticsearch
+    access: proxy
+    url: http://localhost:9200
+    uid: es-pipeline
+    jsonData:
+      index: llm-pipeline-*
+      timeField: "@timestamp"
+  - name: ES-groundtruth
+    type: elasticsearch
+    access: proxy
+    url: http://localhost:9200
+    uid: es-groundtruth
+    jsonData:
+      index: llm-groundtruth-*
+      timeField: "@timestamp"

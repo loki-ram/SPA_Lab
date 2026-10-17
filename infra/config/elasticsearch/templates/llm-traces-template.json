@@ -1,0 +1,23 @@
+{
+  "index_patterns": ["llm-traces-*"],
+  "template": {
+    "mappings": {
+      "properties": {
+        "@timestamp": { "type": "date", "format": "epoch_millis" },
+        "trace_id": { "type": "keyword" },
+        "task_type": { "type": "keyword" },
+        "run_id": { "type": "keyword" },
+        "status": { "type": "keyword" },
+        "propagation_chain": { "type": "keyword" },
+        "start_timestamp": { "type": "long" },
+        "end_timestamp": { "type": "long" },
+        "total_latency_ms": { "type": "long" },
+        "failed_stage_count": { "type": "long" },
+        "stage_timeline": { "type": "object", "enabled": true },
+        "root_cause": { "type": "object" },
+        "slowest_stage": { "type": "object" },
+        "affected_downstream": { "type": "keyword" }
+      }
+    }
+  }
+}

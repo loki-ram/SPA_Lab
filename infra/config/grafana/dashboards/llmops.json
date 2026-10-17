@@ -1,0 +1,641 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "datasource", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      },
+      {
+        "datasource": { "type": "elasticsearch", "uid": "ES-groundtruth" },
+        "enable": true,
+        "hide": false,
+        "iconColor": "rgba(255, 96, 96, 0.5)",
+        "name": "Fault Windows",
+        "query": "*",
+        "target": {
+          "metrics": [{ "type": "count", "id": "1" }],
+          "bucketAggs": [],
+          "query": "fault_type:*",
+          "timeField": "start_ts"
+        },
+        "textField": "fault_type",
+        "tagsField": "fault_type",
+        "titleField": "fault_type",
+        "type": "tags"
+      }
+    ]
+  },
+  "description": "Real-time observability for multi-agent LLM workflows",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "title": "Overall Health",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "ES-metrics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 0.5 }, { "color": "red", "value": 0.1 }] },
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 4, "x": 0, "y": 1 },
+      "id": 1,
+      "options": { "colorMode": "background", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "auto" },
+      "title": "Requests / min",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": { "type": "elasticsearch", "uid": "ES-metrics" },
+          "query": "stage:workflow",
+          "metrics": [{ "type": "sum", "field": "count", "id": "1" }],
+          "bucketAggs": [{ "type": "date_histogram", "field": "@timestamp", "id": "2", "settings": { "interval": "1m", "min_doc_count": "0" } }],
+          "timeField": "@timestamp"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "ES-metrics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [{ "color": "red", "value": null }, { "color": "yellow", "value": 0.8 }, { "color": "green", "value": 0.95 }] },
+          "unit": "percentunit",
+          "max": 1, "min": 0
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 4, "x": 4, "y": 1 },
+      "id": 2,
+      "options": { "colorMode": "background", "graphMode": "none", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "auto" },
+      "title": "Success Rate",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": { "type": "elasticsearch", "uid": "ES-metrics" },
+          "query": "stage:workflow",
+          "metrics": [
+            { "type": "sum", "field": "count", "id": "1" },
+            { "type": "sum", "field": "error_count", "id": "2" }
+          ],
+          "bucketAggs": [{ "type": "date_histogram", "field": "@timestamp", "id": "3", "settings": { "interval": "5m" } }],
+          "timeField": "@timestamp"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "ES-metrics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 0.1 }, { "color": "red", "value": 0.3 }] },
+          "unit": "percentunit",
+          "max": 1, "min": 0
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 4, "x": 8, "y": 1 },
+      "id": 3,
+      "options": { "colorMode": "background", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "auto" },
+      "title": "Error Rate",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": { "type": "elasticsearch", "uid": "ES-metrics" },
+          "query": "stage:workflow",
+          "metrics": [
+            { "type": "sum", "field": "error_count", "id": "1" },
+            { "type": "sum", "field": "count", "id": "2" }
+          ],
+          "bucketAggs": [{ "type": "date_histogram", "field": "@timestamp", "id": "3", "settings": { "interval": "5m" } }],
+          "timeField": "@timestamp"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "ES-metrics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 10000 }, { "color": "red", "value": 15000 }] },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 4, "x": 12, "y": 1 },
+      "id": 4,
+      "options": { "colorMode": "background", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "auto" },
+      "title": "P95 Latency (workflow)",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": { "type": "elasticsearch", "uid": "ES-metrics" },
+          "query": "stage:workflow",
+          "metrics": [{ "type": "max", "field": "latency_p95_ms", "id": "1" }],
+          "bucketAggs": [{ "type": "date_histogram", "field": "@timestamp", "id": "2", "settings": { "interval": "5m" } }],
+          "timeField": "@timestamp"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "ES-anomalies" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 1 }, { "color": "red", "value": 5 }] }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 4, "x": 16, "y": 1 },
+      "id": 5,
+      "options": { "colorMode": "background", "graphMode": "none", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "auto" },
+      "title": "Active Anomalies (10m)",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": { "type": "elasticsearch", "uid": "ES-anomalies" },
+          "query": "*",
+          "metrics": [{ "type": "count", "id": "1" }],
+          "bucketAggs": [{ "type": "date_histogram", "field": "@timestamp", "id": "2", "settings": { "interval": "10m" } }],
+          "timeField": "@timestamp"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "ES-metrics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [{ "color": "blue", "value": null }] }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 4, "x": 20, "y": 1 },
+      "id": 6,
+      "options": { "colorMode": "background", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "auto" },
+      "title": "Tokens / min",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": { "type": "elasticsearch", "uid": "ES-metrics" },
+          "query": "stage:llm_invocation",
+          "metrics": [{ "type": "sum", "field": "total_tokens_sum", "id": "1" }],
+          "bucketAggs": [{ "type": "date_histogram", "field": "@timestamp", "id": "2", "settings": { "interval": "1m" } }],
+          "timeField": "@timestamp"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 7 },
+      "id": 200,
+      "title": "Latency",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "ES-metrics" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "custom": { "lineWidth": 2, "fillOpacity": 10, "showPoints": "auto", "pointSize": 5 }, "unit": "ms" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 8 },
+      "id": 7,
+      "options": { "legend": { "calcs": ["mean", "max"], "displayMode": "table", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "title": "Workflow Latency Over Time (Avg / P95 / P99)",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": { "type": "elasticsearch", "uid": "ES-metrics" },
+          "query": "stage:workflow AND task_type:$task_type",
+          "metrics": [
+            { "type": "max", "field": "latency_avg_ms", "id": "1", "settings": {} },
+            { "type": "max", "field": "latency_p95_ms", "id": "2", "settings": {} },
+            { "type": "max", "field": "latency_p99_ms", "id": "3", "settings": {} }
+          ],
+          "bucketAggs": [{ "type": "date_histogram", "field": "@timestamp", "id": "4", "settings": { "interval": "auto" } }],
+          "timeField": "@timestamp",
+          "alias": "{{field}}"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 16 },
+      "id": 300,
+      "title": "Agent & Stage Performance",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "ES-metrics" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "custom": { "lineWidth": 2, "fillOpacity": 10 }, "unit": "ms" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 17 },
+      "id": 8,
+      "options": { "legend": { "calcs": ["mean", "max"], "displayMode": "table", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "title": "Agent Latency (P95)",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": { "type": "elasticsearch", "uid": "ES-metrics" },
+          "query": "stage:agent AND agent:$agent",
+          "metrics": [{ "type": "max", "field": "latency_p95_ms", "id": "1" }],
+          "bucketAggs": [
+            { "type": "terms", "field": "agent", "id": "3", "settings": { "size": "10", "order": "desc", "orderBy": "_term" } },
+            { "type": "date_histogram", "field": "@timestamp", "id": "2", "settings": { "interval": "auto" } }
+          ],
+          "timeField": "@timestamp"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "ES-metrics" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "custom": { "lineWidth": 2, "fillOpacity": 10 }, "unit": "ms" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 17 },
+      "id": 9,
+      "options": { "legend": { "calcs": ["mean", "max"], "displayMode": "table", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "title": "Stage Latency by Type (retrieval vs web_search vs llm_invocation)",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": { "type": "elasticsearch", "uid": "ES-metrics" },
+          "query": "stage:(retrieval OR web_search OR llm_invocation) AND agent:$agent",
+          "metrics": [{ "type": "max", "field": "latency_p95_ms", "id": "1" }],
+          "bucketAggs": [
+            { "type": "terms", "field": "stage", "id": "3", "settings": { "size": "10" } },
+            { "type": "date_histogram", "field": "@timestamp", "id": "2", "settings": { "interval": "auto" } }
+          ],
+          "timeField": "@timestamp"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 25 },
+      "id": 400,
+      "title": "Workflow Comparison",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "ES-metrics" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "custom": { "lineWidth": 2, "fillOpacity": 15 }, "unit": "ms" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 26 },
+      "id": 10,
+      "options": { "legend": { "calcs": ["mean", "max"], "displayMode": "table", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "title": "Latency by Task Type",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": { "type": "elasticsearch", "uid": "ES-metrics" },
+          "query": "stage:workflow",
+          "metrics": [{ "type": "max", "field": "latency_p95_ms", "id": "1" }],
+          "bucketAggs": [
+            { "type": "terms", "field": "task_type", "id": "3", "settings": { "size": "10" } },
+            { "type": "date_histogram", "field": "@timestamp", "id": "2", "settings": { "interval": "auto" } }
+          ],
+          "timeField": "@timestamp"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 34 },
+      "id": 500,
+      "title": "Token Usage",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "ES-metrics" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "custom": { "lineWidth": 2, "fillOpacity": 20, "stacking": { "mode": "normal" } } },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 35 },
+      "id": 11,
+      "options": { "legend": { "calcs": ["sum"], "displayMode": "table", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "title": "Token Usage Over Time (Input / Output / Total)",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": { "type": "elasticsearch", "uid": "ES-metrics" },
+          "query": "stage:llm_invocation AND task_type:$task_type",
+          "metrics": [
+            { "type": "sum", "field": "input_tokens_sum", "id": "1" },
+            { "type": "sum", "field": "output_tokens_sum", "id": "2" },
+            { "type": "sum", "field": "total_tokens_sum", "id": "3" }
+          ],
+          "bucketAggs": [{ "type": "date_histogram", "field": "@timestamp", "id": "4", "settings": { "interval": "auto" } }],
+          "timeField": "@timestamp",
+          "alias": "{{field}}"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 43 },
+      "id": 600,
+      "title": "Errors",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "ES-metrics" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "custom": { "lineWidth": 2, "fillOpacity": 10 }, "unit": "percentunit", "max": 1, "min": 0 },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 44 },
+      "id": 12,
+      "options": { "legend": { "calcs": ["mean", "max"], "displayMode": "table", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "title": "Error Rate by Agent & Stage",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": { "type": "elasticsearch", "uid": "ES-metrics" },
+          "query": "agent:$agent AND stage:$stage",
+          "metrics": [{ "type": "max", "field": "error_rate", "id": "1" }],
+          "bucketAggs": [
+            { "type": "terms", "field": "agent", "id": "3", "settings": { "size": "10" } },
+            { "type": "date_histogram", "field": "@timestamp", "id": "2", "settings": { "interval": "auto" } }
+          ],
+          "timeField": "@timestamp"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "ES-telemetry" },
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" } }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 44 },
+      "id": 13,
+      "options": { "legend": { "displayMode": "table", "placement": "right" }, "pieType": "donut", "reduceOptions": { "calcs": ["sum"], "values": false } },
+      "title": "Error Count by Type",
+      "type": "piechart",
+      "targets": [
+        {
+          "datasource": { "type": "elasticsearch", "uid": "ES-telemetry" },
+          "query": "event_type:failed",
+          "metrics": [{ "type": "count", "id": "1" }],
+          "bucketAggs": [{ "type": "terms", "field": "error_type", "id": "2", "settings": { "size": "10" } }],
+          "timeField": "@timestamp"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 52 },
+      "id": 700,
+      "title": "Anomalies",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "ES-anomalies" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "custom": { "lineWidth": 2, "fillOpacity": 15, "stacking": { "mode": "normal" } } },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 53 },
+      "id": 14,
+      "options": { "legend": { "calcs": ["sum"], "displayMode": "table", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "title": "Anomaly Timeline by Type",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": { "type": "elasticsearch", "uid": "ES-anomalies" },
+          "query": "*",
+          "metrics": [{ "type": "count", "id": "1" }],
+          "bucketAggs": [
+            { "type": "terms", "field": "anomaly_type", "id": "3", "settings": { "size": "10" } },
+            { "type": "date_histogram", "field": "@timestamp", "id": "2", "settings": { "interval": "auto" } }
+          ],
+          "timeField": "@timestamp"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "ES-anomalies" },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 53 },
+      "id": 15,
+      "options": { "showHeader": true, "sortBy": [{ "displayName": "@timestamp", "desc": true }] },
+      "title": "Anomaly Details",
+      "type": "table",
+      "targets": [
+        {
+          "datasource": { "type": "elasticsearch", "uid": "ES-anomalies" },
+          "query": "*",
+          "metrics": [{ "type": "raw_data", "id": "1", "settings": { "size": "50" } }],
+          "bucketAggs": [],
+          "timeField": "@timestamp"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "includeByName": { "@timestamp": true, "anomaly_type": true, "detection_method": true, "severity": true, "agent": true, "stage": true, "task_type": true, "observed_value": true, "expected_baseline": true, "score": true },
+            "indexByName": { "@timestamp": 0, "anomaly_type": 1, "detection_method": 2, "severity": 3, "agent": 4, "stage": 5, "task_type": 6, "observed_value": 7, "expected_baseline": 8, "score": 9 }
+          }
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 61 },
+      "id": 800,
+      "title": "Method Comparison",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "ES-anomalies" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "custom": { "lineWidth": 2, "fillOpacity": 15 } },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 62 },
+      "id": 16,
+      "options": { "legend": { "calcs": ["sum"], "displayMode": "table", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "title": "Anomalies per Hour by Detection Method",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": { "type": "elasticsearch", "uid": "ES-anomalies" },
+          "query": "*",
+          "metrics": [{ "type": "count", "id": "1" }],
+          "bucketAggs": [
+            { "type": "terms", "field": "detection_method", "id": "3", "settings": { "size": "5" } },
+            { "type": "date_histogram", "field": "@timestamp", "id": "2", "settings": { "interval": "1h" } }
+          ],
+          "timeField": "@timestamp"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 70 },
+      "id": 900,
+      "title": "Failed Traces",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "ES-traces" },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 71 },
+      "id": 17,
+      "options": { "showHeader": true, "sortBy": [{ "displayName": "@timestamp", "desc": true }] },
+      "title": "Failed & Degraded Traces",
+      "type": "table",
+      "targets": [
+        {
+          "datasource": { "type": "elasticsearch", "uid": "ES-traces" },
+          "query": "NOT status:success",
+          "metrics": [{ "type": "raw_data", "id": "1", "settings": { "size": "50" } }],
+          "bucketAggs": [],
+          "timeField": "@timestamp"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "includeByName": { "@timestamp": true, "task_type": true, "status": true, "total_latency_ms": true, "failed_stage_count": true, "propagation_chain": true },
+            "indexByName": { "@timestamp": 0, "task_type": 1, "status": 2, "total_latency_ms": 3, "failed_stage_count": 4, "propagation_chain": 5 }
+          }
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 79 },
+      "id": 1000,
+      "title": "Pipeline Health",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "ES-pipeline" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "custom": { "lineWidth": 2, "fillOpacity": 10 } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "total_lag" }, "properties": [{ "id": "color", "value": { "fixedColor": "red", "mode": "fixed" } }, { "id": "custom.axisPlacement", "value": "right" }] }
+        ]
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 80 },
+      "id": 18,
+      "options": { "legend": { "calcs": ["mean", "max"], "displayMode": "table", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "title": "Consumer Lag",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": { "type": "elasticsearch", "uid": "ES-pipeline" },
+          "query": "*",
+          "metrics": [{ "type": "max", "field": "total_lag", "id": "1" }],
+          "bucketAggs": [{ "type": "date_histogram", "field": "@timestamp", "id": "2", "settings": { "interval": "auto" } }],
+          "timeField": "@timestamp"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "ES-pipeline" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "custom": { "lineWidth": 2, "fillOpacity": 10 }, "unit": "ops" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 80 },
+      "id": 19,
+      "options": { "legend": { "calcs": ["mean", "max"], "displayMode": "table", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "title": "Produced vs Processed Events/sec",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": { "type": "elasticsearch", "uid": "ES-pipeline" },
+          "query": "*",
+          "metrics": [
+            { "type": "max", "field": "produced_per_sec", "id": "1" },
+            { "type": "max", "field": "processed_per_sec", "id": "2" }
+          ],
+          "bucketAggs": [{ "type": "date_histogram", "field": "@timestamp", "id": "3", "settings": { "interval": "auto" } }],
+          "timeField": "@timestamp",
+          "alias": "{{field}}"
+        }
+      ]
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": ["llm", "observability", "kafka", "agents"],
+  "templating": {
+    "list": [
+      {
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "datasource": { "type": "elasticsearch", "uid": "ES-telemetry" },
+        "definition": "{\"find\":\"terms\",\"field\":\"run_id\"}",
+        "includeAll": true,
+        "multi": true,
+        "name": "run_id",
+        "query": "{\"find\":\"terms\",\"field\":\"run_id\"}",
+        "refresh": 2,
+        "type": "query"
+      },
+      {
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "datasource": { "type": "elasticsearch", "uid": "ES-telemetry" },
+        "definition": "{\"find\":\"terms\",\"field\":\"task_type\"}",
+        "includeAll": true,
+        "multi": true,
+        "name": "task_type",
+        "query": "{\"find\":\"terms\",\"field\":\"task_type\"}",
+        "refresh": 2,
+        "type": "query"
+      },
+      {
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "datasource": { "type": "elasticsearch", "uid": "ES-telemetry" },
+        "definition": "{\"find\":\"terms\",\"field\":\"agent\"}",
+        "includeAll": true,
+        "multi": true,
+        "name": "agent",
+        "query": "{\"find\":\"terms\",\"field\":\"agent\"}",
+        "refresh": 2,
+        "type": "query"
+      },
+      {
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "datasource": { "type": "elasticsearch", "uid": "ES-telemetry" },
+        "definition": "{\"find\":\"terms\",\"field\":\"stage\"}",
+        "includeAll": true,
+        "multi": true,
+        "name": "stage",
+        "query": "{\"find\":\"terms\",\"field\":\"stage\"}",
+        "refresh": 2,
+        "type": "query"
+      }
+    ]
+  },
+  "time": { "from": "now-1h", "to": "now" },
+  "timepicker": {},
+  "timezone": "",
+  "title": "LLMOps Observability",
+  "uid": "llmops-main",
+  "version": 1
+}

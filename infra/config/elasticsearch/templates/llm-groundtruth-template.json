@@ -1,0 +1,25 @@
+{
+  "index_patterns": ["llm-groundtruth-*"],
+  "template": {
+    "mappings": {
+      "properties": {
+        "@timestamp": { "type": "date", "format": "epoch_millis" },
+        "fault_id": { "type": "keyword" },
+        "phase_id": { "type": "keyword" },
+        "run_id": { "type": "keyword" },
+        "phase": { "type": "keyword" },
+        "fault_type": { "type": "keyword" },
+        "scope": { "type": "object" },
+        "params": { "type": "object" },
+        "start_ts": { "type": "long" },
+        "end_ts": { "type": "long" },
+        "requests": { "type": "long" },
+        "expected_anomaly_types": { "type": "keyword" },
+        "secondary_types": { "type": "keyword" },
+        "expected_stages": { "type": "object" },
+        "interrupted": { "type": "boolean" },
+        "rules_expected_to_catch": { "type": "boolean" }
+      }
+    }
+  }
+}

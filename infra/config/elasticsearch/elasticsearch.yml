@@ -1,0 +1,9 @@
+cluster.name: llm-observability
+node.name: local-node-1
+discovery.type: single-node
+xpack.security.enabled: false
+xpack.security.enrollment.enabled: false
+path.data: data/es-data
+path.logs: logs/elasticsearch
+network.host: 127.0.0.1
+http.port: 9200
